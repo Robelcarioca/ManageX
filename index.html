@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EAU Manage X — AMT Division</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700;800&family=Barlow:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     LOGIN SCREEN
+═══════════════════════════════════════ -->
+<div id="screen-login" class="screen active">
+  <div class="login-left">
+    <div class="login-bg-plane">✈</div>
+    <div class="login-hero">
+      <div class="eau-badge"><span>EAU</span></div>
+      <h1>Manage<span class="gold">X</span></h1>
+      <p class="login-subtitle">Ethiopian Aviation University<br>AMT Division Management System</p>
+      <ul class="feature-list">
+        <li>Department Management — Teachers, Students &amp; Classes</li>
+        <li>Task Assignment with Deadline Tracking</li>
+        <li>Curriculum Monitoring &amp; AMT Head Review</li>
+        <li>Student Warning System</li>
+        <li>Direct Email Contact System</li>
+        <li>Real-time Notification Center</li>
+      </ul>
+      <div class="eth-flag"></div>
+    </div>
+  </div>
+  <div class="login-right">
+    <div class="login-form-wrap">
+      <h2>Sign In</h2>
+      <p class="form-sub">Select your role to access the system</p>
+
+      <div class="role-grid" id="role-grid">
+        <div class="role-card selected" data-role="amt" onclick="selectRole(this,'amt')">
+          <div class="role-icon">✈</div>
+          <div class="role-name">AMT Head</div>
+          <div class="role-sub">Highest authority</div>
+        </div>
+        <div class="role-card" data-role="pp" onclick="selectRole(this,'pp')">
+          <div class="role-icon">🔥</div>
+          <div class="role-name">Powerplant</div>
+          <div class="role-sub">Chief Instructor</div>
+        </div>
+        <div class="role-card" data-role="av" onclick="selectRole(this,'av')">
+          <div class="role-icon">📡</div>
+          <div class="role-name">Avionics</div>
+          <div class="role-sub">Chief Instructor</div>
+        </div>
+        <div class="role-card" data-role="af" onclick="selectRole(this,'af')">
+          <div class="role-icon">🛩</div>
+          <div class="role-name">Airframe</div>
+          <div class="role-sub">Chief Instructor</div>
+        </div>
+        <div class="role-card" data-role="st" onclick="selectRole(this,'st')">
+          <div class="role-icon">🔩</div>
+          <div class="role-name">Structure</div>
+          <div class="role-sub">Chief Instructor</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="login-email" value="amt.head@eau.edu.et" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" value="••••••••" />
+      </div>
+      <button class="btn-login" onclick="doLogin()">Sign In →</button>
+      <p class="login-note">Demo: select any role and click Sign In</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     APP SHELL
+═══════════════════════════════════════ -->
+<div id="screen-app" class="screen">
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <div class="brand-mark">EAU</div>
+        <div class="brand-text">
+          <span class="brand-name">Manage X</span>
+          <span class="brand-sub">Aviation University</span>
+        </div>
+      </div>
+      <div class="role-badge" id="sidebar-role-badge">AMT Head</div>
+    </div>
+    <nav class="sidebar-nav" id="sidebar-nav"></nav>
+    <div class="sidebar-footer">
+      <div class="user-avatar" id="sidebar-avatar">KA</div>
+      <div class="user-info">
+        <div class="user-name" id="sidebar-user-name">Kebede Ayalew</div>
+        <div class="user-role" id="sidebar-user-role">AMT Head</div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()" title="Sign Out">⬅</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-container">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="page-title" id="page-title">Dashboard</span>
+      </div>
+      <div class="topbar-right">
+        <button class="topbar-btn" onclick="toggleNotifications()" id="notif-toggle">
+          <span>🔔</span>
+          <span class="notif-dot" id="notif-dot"></span>
+        </button>
+        <button class="topbar-btn" onclick="doLogout()">Sign Out</button>
+      </div>
+    </header>
+
+    <!-- PAGE CONTENT -->
+    <main class="page-content" id="page-content">
+      <!-- Filled by JS -->
+    </main>
+
+  </div><!-- /main-container -->
+
+  <!-- NOTIFICATION PANEL -->
+  <div class="notif-panel" id="notif-panel">
+    <div class="notif-panel-header">
+      <h3>Notifications</h3>
+      <button onclick="toggleNotifications()">✕</button>
+    </div>
+    <div class="notif-list" id="notif-list">
+      <!-- Filled by JS -->
+    </div>
+  </div>
+
+</div><!-- /screen-app -->
+
+<!-- ═══════════════════════════════════════
+     MODALS
+═══════════════════════════════════════ -->
+
+<!-- Task Modal -->
+<div class="modal-overlay" id="modal-task" onclick="closeModalOutside(event,'modal-task')">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-task-title">📋 Create New Task</h2>
+      <button class="modal-close" onclick="closeModal('modal-task')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Task Title *</label>
+        <input type="text" id="task-title" placeholder="Enter task title..." />
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="task-desc" placeholder="Describe the task in detail..."></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Assign To (Instructor) *</label>
+          <select id="task-assign"></select>
+        </div>
+        <div class="form-group">
+          <label>Deadline *</label>
+          <input type="date" id="task-deadline" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Category</label>
+          <select id="task-category">
+            <option value="curriculum">📚 Curriculum Review</option>
+            <option value="class">🏫 Class Preparation</option>
+            <option value="maintenance">🔧 Maintenance Training</option>
+            <option value="evaluation">📝 Student Evaluation</option>
+            <option value="admin">📋 Administrative</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Priority</label>
+          <select id="task-priority">
+            <option value="critical">🔴 Critical</option>
+            <option value="high">🟡 High</option>
+            <option value="medium" selected>🔵 Medium</option>
+            <option value="low">⚪ Low</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="task-status">
+          <option value="pending">⏳ Pending</option>
+          <option value="in_progress">🔄 In Progress</option>
+          <option value="completed">✅ Completed</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-task')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitTask()">Create Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- Student Modal -->
+<div class="modal-overlay" id="modal-student" onclick="closeModalOutside(event,'modal-student')">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>👥 Add Student</h2>
+      <button class="modal-close" onclick="closeModal('modal-student')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" id="student-name" placeholder="Student full name" />
+        </div>
+        <div class="form-group">
+          <label>Student ID *</label>
+          <input type="text" id="student-id" placeholder="EAU-2024-XXXX" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Assign to Class</label>
+          <select id="student-class"></select>
+        </div>
+        <div class="form-group">
+          <label>Year / Batch</label>
+          <select id="student-year">
+            <option>Year 1</option>
+            <option>Year 2</option>
+            <option selected>Year 3</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="student-email" placeholder="student@eau.edu.et" />
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="tel" id="student-phone" placeholder="+251 9XX XXX XXX" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>GPA</label>
+          <input type="number" id="student-gpa" min="0" max="4" step="0.1" placeholder="0.0 – 4.0" />
+        </div>
+        <div class="form-group">
+          <label>Attendance %</label>
+          <input type="number" id="student-att" min="0" max="100" placeholder="0 – 100" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="checkbox-label">
+          <input type="checkbox" id="student-warning" />
+          <span>Place student under warning</span>
+        </label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-student')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitStudent()">Add Student</button>
+    </div>
+  </div>
+</div>
+
+<!-- Teacher Modal -->
+<div class="modal-overlay" id="modal-teacher" onclick="closeModalOutside(event,'modal-teacher')">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>👤 Add Teacher</h2>
+      <button class="modal-close" onclick="closeModal('modal-teacher')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" id="teacher-name" placeholder="Teacher full name" />
+        </div>
+        <div class="form-group">
+          <label>Official Email *</label>
+          <input type="email" id="teacher-email" placeholder="name@eau.edu.et" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Subject / Specialization *</label>
+          <input type="text" id="teacher-subject" placeholder="e.g. Engine Systems" />
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="tel" id="teacher-phone" placeholder="+251 9XX XXX XXX" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-teacher')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitTeacher()">Add Teacher</button>
+    </div>
+  </div>
+</div>
+
+<!-- Department Update Modal -->
+<div class="modal-overlay" id="modal-update" onclick="closeModalOutside(event,'modal-update')">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h2>📤 Submit Department Update to AMT Head</h2>
+      <button class="modal-close" onclick="closeModal('modal-update')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Update Subject *</label>
+          <input type="text" id="update-subject" placeholder="e.g. Curriculum Progress Update" />
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="update-category">
+            <option value="curriculum">📚 Curriculum</option>
+            <option value="performance">📊 Performance Report</option>
+            <option value="incident">⚠️ Incident Report</option>
+            <option value="request">📋 Resource Request</option>
+            <option value="general">💬 General Update</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Message / Update Content *</label>
+        <textarea id="update-message" placeholder="Write your update message to the AMT Head..." style="min-height:120px"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Priority</label>
+        <select id="update-priority">
+          <option value="normal">Normal</option>
+          <option value="urgent">🔴 Urgent</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-update')">Cancel</button>
+      <button class="btn btn-gold" onclick="submitDeptUpdate()">📤 Submit to AMT Head</button>
+    </div>
+  </div>
+</div>
+
+<!-- Warning Modal -->
+<div class="modal-overlay" id="modal-warning" onclick="closeModalOutside(event,'modal-warning')">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>⚠️ Issue Student Warning</h2>
+      <button class="modal-close" onclick="closeModal('modal-warning')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Student</label>
+        <input type="text" id="warning-student-name" readonly />
+        <input type="hidden" id="warning-student-id" />
+      </div>
+      <div class="form-group">
+        <label>Warning Type *</label>
+        <select id="warning-type">
+          <option value="academic">📚 Academic Performance</option>
+          <option value="attendance">📅 Poor Attendance</option>
+          <option value="conduct">⚠️ Conduct Issue</option>
+          <option value="safety">🛡 Safety Violation</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Warning Details *</label>
+        <textarea id="warning-details" placeholder="Describe the reason for the warning..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-warning')">Cancel</button>
+      <button class="btn btn-danger" onclick="submitWarning()">Issue Warning</button>
+    </div>
+  </div>
+</div>
+
+<!-- Assign Staff Modal (AMT Head) -->
+<div class="modal-overlay" id="modal-assign" onclick="closeModalOutside(event,'modal-assign')">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>👤 Assign Staff Member</h2>
+      <button class="modal-close" onclick="closeModal('modal-assign')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" id="assign-name" placeholder="Staff member full name" />
+        </div>
+        <div class="form-group">
+          <label>Assign Official Email *</label>
+          <input type="email" id="assign-email" placeholder="firstname.lastname@eau.edu.et" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Role *</label>
+          <select id="assign-role">
+            <option value="ci">Chief Instructor</option>
+            <option value="teacher">Instructor / Teacher</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Assign to Department *</label>
+          <select id="assign-dept">
+            <option value="pp">🔥 Powerplant</option>
+            <option value="av">📡 Avionics</option>
+            <option value="af">🛩 Airframe</option>
+            <option value="st">🔩 Structure</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Phone</label>
+        <input type="tel" id="assign-phone" placeholder="+251 9XX XXX XXX" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-assign')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitStaffAssign()">Assign Staff</button>
+    </div>
+  </div>
+</div>
+
+<!-- Email Compose Modal (AMT Head contact system) -->
+<div class="modal-overlay" id="modal-email" onclick="closeModalOutside(event,'modal-email')">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h2>✉️ Send Email to Chief Instructor</h2>
+      <button class="modal-close" onclick="closeModal('modal-email')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="email-compose-header">
+        <div class="form-group">
+          <label>To</label>
+          <input type="text" id="email-to-name" readonly />
+          <input type="hidden" id="email-to-addr" />
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="email-to-display" readonly style="color:var(--gold2)" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Subject *</label>
+        <input type="text" id="email-subject" placeholder="Email subject..." />
+      </div>
+      <div class="form-group">
+        <label>Department</label>
+        <input type="text" id="email-dept" readonly />
+      </div>
+      <div class="form-group">
+        <label>Message *</label>
+        <textarea id="email-message" placeholder="Write your message to the Chief Instructor..." style="min-height:140px"></textarea>
+      </div>
+      <div class="email-note">
+        <span>📌</span>
+        <span>Clicking "Send Email" will open your email client (Outlook / Gmail) with this message pre-filled. A copy will be logged in the system.</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-email')">Cancel</button>
+      <button class="btn btn-primary" onclick="sendEmail()">✉️ Send Email</button>
+    </div>
+  </div>
+</div>
+
+<!-- View Task Modal -->
+<div class="modal-overlay" id="modal-view-task" onclick="closeModalOutside(event,'modal-view-task')">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>📋 Task Details</h2>
+      <button class="modal-close" onclick="closeModal('modal-view-task')">✕</button>
+    </div>
+    <div class="modal-body" id="view-task-body">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-view-task')">Close</button>
+      <button class="btn btn-primary" id="update-task-status-btn">Update Status</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast-container"></div>
+
+<!-- Scripts (order matters) -->
+<script src="js/data.js"></script>
+<script src="js/render.js"></script>
+<script src="js/handlers.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
